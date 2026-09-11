@@ -4,6 +4,7 @@ import com.adelaide.ccp.assignment1.dto.ErrorResponse;
 import com.adelaide.ccp.assignment1.dto.ShutdownResponse;
 import com.adelaide.ccp.assignment1.dto.UptimeResponse;
 import com.adelaide.ccp.assignment1.service.ServerLifecycleService;
+import com.adelaide.ccp.assignment1.service.ShutdownExecutor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,10 +21,12 @@ public class AdminController {
 
     // -= Variables =-
     private final ServerLifecycleService lifecycle;
+    private final ShutdownExecutor shutdownExecutor;
 
     // -= Constructor =-
-    public AdminController(ServerLifecycleService lifecycle) {
+    public AdminController(ServerLifecycleService lifecycle, ShutdownExecutor shutdownExecutor) {
         this.lifecycle = lifecycle;
+        this.shutdownExecutor = shutdownExecutor;
     }
 
     // -= Functions =-
@@ -36,6 +39,7 @@ public class AdminController {
     @PostMapping("/shutdown")
     public ResponseEntity<?> shutdown() {
         if (lifecycle.tryBeginShutdown()) {
+            shutdownExecutor.triggerShutdown();
             return ResponseEntity.status(HttpStatus.ACCEPTED)
                     .body(new ShutdownResponse("Graceful shutdown requested."));
         }
