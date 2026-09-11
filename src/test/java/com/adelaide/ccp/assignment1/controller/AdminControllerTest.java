@@ -8,6 +8,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import static org.hamcrest.Matchers.notNullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -26,5 +27,18 @@ class AdminControllerTest {
                 .andExpect(jsonPath("$.utcServerStart", notNullValue()))
                 .andExpect(jsonPath("$.utcNow", notNullValue()))
                 .andExpect(jsonPath("$.serverUptimeSeconds", notNullValue()));
+    }
+
+    // First shutdown call accepted -> immediate second call rejected as already-in-progress
+    @Test
+    void secondShutdownCallWhileInProgressIsRejected() throws Exception {
+        mockMvc.perform(post("/api/v1/admin/shutdown"))
+                .andExpect(status().isAccepted())
+                .andExpect(jsonPath("$.message", notNullValue()));
+
+        mockMvc.perform(post("/api/v1/admin/shutdown"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.path").value("/api/v1/admin/shutdown"));
     }
 }
