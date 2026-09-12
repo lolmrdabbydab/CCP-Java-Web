@@ -3,8 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <title>Assignment 1 - Speech to Text</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <h1>Speech to Text</h1>
+
+    <button id="recordButton" type="button">Start Recording</button>
+    <p id="statusText" role="status">Ready to record.</p>
+    <p id="errorText" role="alert" hidden></p>
+
+    <h2>Transcript</h2>
+    <p id="transcriptText">(nothing yet)</p>
+
+    <script src="app.js"></script>
 </body>
 </html>
