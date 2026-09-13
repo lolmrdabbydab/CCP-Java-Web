@@ -1,6 +1,8 @@
 package com.adelaide.ccp.assignment1.service;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.MediaType;
@@ -16,6 +18,7 @@ import org.springframework.web.client.RestClient;
 public class OpenAiSttService implements SttService {
 
     // -= Variables =-
+    private static final Logger log = LoggerFactory.getLogger(OpenAiSttService.class);
     private static final String ENDPOINT = "https://api.openai.com/v1/audio/transcriptions";
     private static final String MODEL = "gpt-4o-mini-transcribe";
 
@@ -47,6 +50,8 @@ public class OpenAiSttService implements SttService {
         body.add("model", MODEL);
         body.add("response_format", "json");
 
+        // Logs endpoint/model only, keeps the Authorization header and audio bytes out of it
+        log.info("Calling OpenAI STT service: endpoint={}, model={}", ENDPOINT, MODEL);
         OpenAiTranscriptionResponse response = restClient.post()
                 .uri(ENDPOINT)
                 .header("Authorization", "Bearer " + apiKey)
@@ -58,6 +63,7 @@ public class OpenAiSttService implements SttService {
         // usage is only present on newer gpt-4o-*-transcribe models -> default 0 if absent
         long inputTokens = response.usage() != null ? response.usage().inputTokens() : 0;
         long outputTokens = response.usage() != null ? response.usage().outputTokens() : 0;
+        log.info("OpenAI STT call succeeded: inputTokens={}, outputTokens={}", inputTokens, outputTokens);
         return new TranscriptionResult(response.text(), inputTokens, outputTokens);
     }
 
