@@ -88,7 +88,8 @@ async function uploadRecording() {
         });
 
         if (!response.ok) {
-            setState("error", `Transcription failed (HTTP ${response.status}).`);
+            const errorBody = await response.json().catch(() => null);
+            setState("error", errorBody?.message ?? `Transcription failed (HTTP ${response.status}).`);
             return;
         }
 
