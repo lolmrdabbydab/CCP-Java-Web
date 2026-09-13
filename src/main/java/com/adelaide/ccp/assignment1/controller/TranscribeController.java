@@ -44,9 +44,12 @@ public class TranscribeController {
             throw new UncheckedIOException(e);
         }
 
+        // filename (e.g. "recording.webm") lets STT adapter tell  upstream API actual audio format (guessing/hardcoding isn't accepted)
+        String filename = audio.getOriginalFilename() != null ? audio.getOriginalFilename() : "audio";
+
         TranscriptionResult result;
         try {
-            result = sttService.transcribe(bytes);
+            result = sttService.transcribe(bytes, filename);
         } catch (RestClientException e) {
             ErrorResponse error = new ErrorResponse(Instant.now(), HttpStatus.BAD_GATEWAY.value(), "Bad Gateway",
                     "Upstream speech-to-text call failed: " + upstreamMessage(e), "/api/v1/speech/transcribe");

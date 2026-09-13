@@ -10,7 +10,7 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
 
 // -= Service =-
-// STT adapter -> follow OpenAI published docs's response shape (esp. the "usage" object)
+// STT adapter -> response shape confirmed usage.{input_tokens,output_tokens}, extra fields (type, total_tokens, ...) ignored.
 @Component
 @Profile("!test")
 public class OpenAiSttService implements SttService {
@@ -35,12 +35,13 @@ public class OpenAiSttService implements SttService {
 
     // -= Functions =-
     @Override
-    public TranscriptionResult transcribe(byte[] audio) {
+    public TranscriptionResult transcribe(byte[] audio, String filename) {
         MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+        // filename/extension -> OpenAI infers format from it
         body.add("file", new ByteArrayResource(audio) {
             @Override
             public String getFilename() {
-                return "audio.wav";
+                return filename;
             }
         });
         body.add("model", MODEL);

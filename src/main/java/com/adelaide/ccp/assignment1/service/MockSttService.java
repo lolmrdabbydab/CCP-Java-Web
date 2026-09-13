@@ -11,7 +11,7 @@ public class MockSttService implements SttService {
 
     // -= Functions =-
     @Override
-    public TranscriptionResult transcribe(byte[] audio) {
+    public TranscriptionResult transcribe(byte[] audio, String filename) {
         return new TranscriptionResult("mock transcription result", 10, 5);
     }
 }

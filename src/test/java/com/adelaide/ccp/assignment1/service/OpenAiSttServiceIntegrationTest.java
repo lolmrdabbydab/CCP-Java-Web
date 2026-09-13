@@ -22,7 +22,7 @@ class OpenAiSttServiceIntegrationTest {
         OpenAiSttService service = new OpenAiSttService(apiKey);
 
         try {
-            TranscriptionResult result = service.transcribe(audio);
+            TranscriptionResult result = service.transcribe(audio, "sample-audio.wav");
             assertThat(result.text()).isNotBlank();
         } catch (RestClientResponseException e) {
             boolean quotaExhausted = e.getResponseBodyAsString().contains("insufficient_quota");

@@ -23,7 +23,7 @@ class TranscribeControllerErrorHandlingTest {
     void upstreamFailureIsTranslatedToClientSafeError() {
         String openAiErrorBody = "{\"error\":{\"message\":\"You have no credits remaining.\","
                 + "\"type\":\"insufficient_quota\"}}";
-        SttService failingStt = audio -> {
+        SttService failingStt = (audio, filename) -> {
             throw HttpClientErrorException.create(HttpStatus.TOO_MANY_REQUESTS, "Too Many Requests",
                     HttpHeaders.EMPTY, openAiErrorBody.getBytes(StandardCharsets.UTF_8), StandardCharsets.UTF_8);
         };
