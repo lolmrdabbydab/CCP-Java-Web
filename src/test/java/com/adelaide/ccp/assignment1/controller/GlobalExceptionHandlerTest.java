@@ -33,4 +33,15 @@ class GlobalExceptionHandlerTest {
         assertThat(body.path()).isEqualTo("/api/v1/admin/uptime");
         assertThat(body.timestamp()).isNotNull();
     }
+
+    // A route that just doesn't exist should stay a plain 404, not get caught by the
+    // Exception.class handler above and turned into a misleading 500
+    @Test
+    void unknownRouteStaysA404NotA500() {
+        GlobalExceptionHandler handler = new GlobalExceptionHandler();
+
+        ResponseEntity<Void> response = handler.handleNoRouteFound();
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+    }
 }
